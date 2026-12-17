@@ -36,7 +36,7 @@
         <router-link
           v-for="option in options"
           :key="option.title"
-          :to="{ path: option.path, query: $route.query }"
+          :to="sectionLinkUrl(option.path, $route, $router)"
           custom
           v-slot="{ navigate }"
         >
@@ -63,6 +63,7 @@
 
 <script>
 import DropdownCustom from 'docc-render/components/DropdownCustom.vue';
+import { sectionLinkUrl } from 'docc-render/utils/url-helper';
 
 export default {
   name: 'SecondaryDropdown',
@@ -83,6 +84,7 @@ export default {
     },
   },
   methods: {
+    sectionLinkUrl,
     ariaCurrent(title) {
       return this.currentOption === title ? 'section' : null;
     },

@@ -10,11 +10,13 @@
 
 import TechnologiesQueryParams from 'docc-render/constants/TechnologiesQueryParams';
 import QuickNavigationQueryParams from 'docc-render/constants/QuickNavigationQueryParams';
+import { createMemoryHistory, createRouter } from 'vue-router';
 import {
   areEquivalentLocations,
   buildUrl,
   resolveAbsoluteUrl,
   isAbsoluteUrl,
+  sectionLinkUrl,
 } from '@/utils/url-helper';
 
 const { normalizePathMock } = vi.hoisted(() => ({
@@ -129,6 +131,25 @@ describe('buildUrl', () => {
 
   it('appends query params to urls with hash tags and existing queries', () => {
     expect(buildUrl('/docs?foo=bar#hash', { changes: 'abc' })).toEqual('/docs?foo=bar&changes=abc#hash');
+  });
+});
+
+describe('sectionLinkUrl', () => {
+  it('preserves the query and encoded fragment when resolved under a hosting base', async () => {
+    const path = '/tutorials/example/lesson';
+    const router = createRouter({
+      history: createMemoryHistory('/docs'),
+      routes: [{ path, component: {} }],
+    });
+    await router.push(`${path}?context=foo&tag=one&tag=two&show`);
+    const route = router.currentRoute.value;
+
+    const url = sectionLinkUrl('#operator%2F', route, router);
+    expect(router.resolve(url)).toMatchObject({
+      href: `/docs${path}?context=foo&tag=one&tag=two&show#operator%2F`,
+      query: route.query,
+      hash: '#operator/',
+    });
   });
 });
 

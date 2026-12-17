@@ -61,6 +61,7 @@ describe('SecondaryDropdown', () => {
   const query = {
     context: 'foo',
   };
+  const firstSectionUrl = '/tutorials/augmented-reality/basic-augmented-reality-app?context=foo#create-a-new-ar-project';
 
   beforeEach(() => {
     const localVue = createLocalVue();
@@ -79,6 +80,7 @@ describe('SecondaryDropdown', () => {
           query,
         },
         $router: {
+          options: {},
           push: vi.fn(),
         },
       },
@@ -131,10 +133,7 @@ describe('SecondaryDropdown', () => {
     expect(attrs).not.toHaveProperty('aria-selected');
     expect(attrs).not.toHaveProperty('aria-current');
     // ensure we pass the query and path to the `li` which is a `router-link`
-    expect(wrapper.findComponent(RouterLinkStub).props('to')).toEqual({
-      path: options[0].path,
-      query,
-    });
+    expect(wrapper.findComponent(RouterLinkStub).props('to')).toBe(firstSectionUrl);
   });
 
   it('makes the currently visible section option "active" inside the dropdown', () => {
@@ -152,10 +151,7 @@ describe('SecondaryDropdown', () => {
     });
 
     it('cals the navigate scoped slot property', () => {
-      expect(navigate).toBeCalledWith({
-        path: options[0].path,
-        query,
-      });
+      expect(navigate).toBeCalledWith(firstSectionUrl);
     });
 
     it('focuses back the button', async () => {
@@ -179,10 +175,7 @@ describe('SecondaryDropdown', () => {
     });
 
     it('calls `navigate` scoped slot param', () => {
-      expect(navigate).toBeCalledWith({
-        path: options[0].path,
-        query,
-      });
+      expect(navigate).toBeCalledWith(firstSectionUrl);
     });
 
     it('emits the "select-section" event', () => {

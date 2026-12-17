@@ -9,6 +9,7 @@
 */
 
 import { normalizePath } from 'docc-render/utils/assets';
+import { stringifyQuery } from 'vue-router';
 import TechnologiesQueryParams from 'docc-render/constants/TechnologiesQueryParams';
 import QuickNavigationQueryParams from 'docc-render/constants/QuickNavigationQueryParams';
 
@@ -21,17 +22,23 @@ export function queryStringForParams(params = {}) {
 }
 
 export function buildUrl(url, { changes, language, context } = {}) {
-  const [urlWithoutFragment, fragment] = url.split('#');
-  const hasQueryParams = urlWithoutFragment.match(/\?.*/);
-  const query = queryStringForParams({ changes, language, context });
+  return appendQueryToUrl(url, queryStringForParams({ changes, language, context }));
+}
 
-  const combinator = hasQueryParams ? '&' : '?';
+function appendQueryToUrl(url, query) {
+  if (!query) return url;
+  const fragmentIndex = url.indexOf('#');
+  const path = fragmentIndex === -1 ? url : url.slice(0, fragmentIndex);
+  const fragment = fragmentIndex === -1 ? '' : url.slice(fragmentIndex);
+  const separator = path.includes('?') ? '&' : '?';
+  return `${path}${separator}${query}${fragment}`;
+}
 
-  const pathString = fragment ? urlWithoutFragment : url;
-  const queryString = query ? `${combinator}${query}` : '';
-  const fragmentString = fragment ? `#${fragment}` : '';
-
-  return `${pathString}${queryString}${fragmentString}`;
+// Keep the encoded fragment intact while carrying the current route's query.
+export function sectionLinkUrl(url, route, router) {
+  const serializeQuery = router.options.stringifyQuery || stringifyQuery;
+  const path = url.startsWith('#') ? route.path + url : url;
+  return appendQueryToUrl(path, serializeQuery(route.query));
 }
 
 // Whether the given routes are equivalent.

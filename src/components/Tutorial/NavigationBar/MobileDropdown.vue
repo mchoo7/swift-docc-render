@@ -42,7 +42,7 @@
                   :key="section.title"
                 >
                   <router-link
-                    :to="{ path: section.path, query: $route.query }"
+                    :to="sectionLinkUrl(section.path, $route, $router)"
                     :value="section.title"
                     :class="classesFor(section)"
                     @click="onClick(section)"
@@ -63,6 +63,7 @@
 import ReferenceUrlProvider from 'docc-render/components/ReferenceUrlProvider.vue';
 import NavMenuItemBase from 'docc-render/components/NavMenuItemBase.vue';
 import NavMenuItems from 'docc-render/components/NavMenuItems.vue';
+import { sectionLinkUrl } from 'docc-render/utils/url-helper';
 
 export default {
   name: 'MobileDropdown',
@@ -84,6 +85,7 @@ export default {
     },
   },
   methods: {
+    sectionLinkUrl,
     classesFor(section) {
       return [
         'option',

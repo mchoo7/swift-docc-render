@@ -35,7 +35,7 @@ describe('MobileDropdown', () => {
 
   const sections = [{
     depth: 0,
-    path: '/tutorials/technologyx/tutorial#introduction',
+    path: '#introduction',
     title: 'Introduction',
   }, {
     depth: 0,
@@ -79,6 +79,7 @@ describe('MobileDropdown', () => {
   beforeEach(() => {
     wrapper = shallowMount(MobileDropdown, {
       mocks: {
+        $router: { options: {} },
         $route: {
           name: 'project-detail',
           params: {},
@@ -150,10 +151,8 @@ describe('MobileDropdown', () => {
 
     const sectionLink = sectionComponents.at(0);
     expect(sectionLink.findComponent(RouterLinkStub).exists()).toBe(true);
-    expect(sectionLink.props('to')).toEqual({
-      path: sections[0].path,
-      query: { context: 'foo' },
-    });
+    expect(sectionLink.props('to'))
+      .toBe('/tutorials/technologyx/tutorial?context=foo#introduction');
     expect(sectionLink.attributes('value')).toEqual(sections[0].title);
   });
 });
