@@ -484,7 +484,7 @@ $input-height: rem(28px);
       margin-inline-end: rem(7px);
     }
 
-    .svg-icon {
+    :deep(.svg-icon) {
       fill: var(--input-text);
       display: block;
       height: 21px;
