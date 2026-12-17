@@ -19,6 +19,7 @@ describe('LinkableHeading', () => {
 
   const mocks = {
     $route: {
+      path: '/documentation/swiftui/view',
       query: {
         context: 'foo',
       },
@@ -58,7 +59,7 @@ describe('LinkableHeading', () => {
     await wrapper.vm.$nextTick();
     expect(wrapper.attributes('id')).toBe('title');
     const headerAnchor = wrapper.findComponent('.header-anchor');
-    expect(headerAnchor.props('to')).toBe('?context=foo#title');
+    expect(headerAnchor.props('to')).toBe('/documentation/swiftui/view?context=foo#title');
     expect(headerAnchor.text()).toBe('Title');
     expect(headerAnchor.attributes('data-after-text')).toBe('accessibility.in-page-link');
   });
@@ -73,7 +74,7 @@ describe('LinkableHeading', () => {
     });
 
     expect(wrapper.findComponent('.header-anchor').props('to'))
-      .toBe('?context=foo#operator%2F(_%3A_%3A)');
+      .toBe('/documentation/swiftui/view?context=foo#operator%2F(_%3A_%3A)');
   });
 
   it('does not render anchor if there is no anchor', () => {

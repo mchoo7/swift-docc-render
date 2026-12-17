@@ -67,7 +67,7 @@ export default {
     }) => !!anchor && !enableMinimized && !isTargetIDE,
     // Use a URL string so Vue Router doesn't encode an already percent-encoded
     // heading anchor a second time (for example, `%2F` becoming `%252F`).
-    linkWithAnchor: ({ anchor, $route }) => buildUrl(`#${anchor}`, $route.query),
+    linkWithAnchor: ({ anchor, $route }) => buildUrl(`${$route.path}#${anchor}`, $route.query),
   },
 };
 </script>

@@ -52,7 +52,7 @@ export default {
   computed: {
     onThisPageSections: ({ store, $route }) => store.state.onThisPageSections.map(item => ({
       ...item,
-      url: buildUrl(`#${item.anchor}`, $route.query),
+      url: buildUrl(`${$route.path}#${item.anchor}`, $route.query),
     })),
     currentPageAnchor: ({ store }) => store.state.currentPageAnchor,
   },

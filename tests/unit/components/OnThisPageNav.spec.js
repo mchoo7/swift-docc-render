@@ -72,6 +72,7 @@ vi.spyOn(document, 'getElementById').mockImplementation((anchor) => {
 });
 
 const $route = {
+  path: '/documentation/swiftui/view',
   query: {
     language: 'objc',
   },
@@ -111,14 +112,15 @@ describe('OnThisPageNav', () => {
     const parentLink1 = firstParent.find('.base-link');
     // assert first parent is active
     expect(firstParent.classes()).not.toContain('active');
-    expect(parentLink1.props('to')).toEqual(`?language=objc#${sections[0].anchor}`);
+    expect(parentLink1.props('to')).toEqual(`${$route.path}?language=objc#${sections[0].anchor}`);
     const wbreak = parentLink1.findComponent(WordBreak);
     expect(wbreak.exists()).toBe(true);
     expect(wbreak.text()).toBe(sections[0].title);
     // assert second parent
     const secondParent = parents.at(1);
     expect(secondParent.classes()).toContain('active');
-    expect(secondParent.findComponent(RouterLinkStub).props('to')).toEqual(`?language=objc#${sections[1].anchor}`);
+    expect(secondParent.findComponent(RouterLinkStub).props('to'))
+      .toEqual(`${$route.path}?language=objc#${sections[1].anchor}`);
     expect(secondParent.text()).toBe(sections[1].title);
     // assert "children" items
     const children = wrapper.findAll('.child-item');
@@ -127,11 +129,12 @@ describe('OnThisPageNav', () => {
     expect(children.at(0).classes()).not.toContain('active');
     const childLink = children.at(0).findComponent(RouterLinkStub);
     expect(childLink.classes()).toEqual(['base-link']);
-    expect(childLink.props('to')).toEqual(`?language=objc#${sections[2].anchor}`);
+    expect(childLink.props('to')).toEqual(`${$route.path}?language=objc#${sections[2].anchor}`);
     // assert third parent
     const thirdParent = parents.at(2);
     expect(thirdParent.classes()).not.toContain('active');
-    expect(thirdParent.findComponent(RouterLinkStub).props('to')).toEqual(`?language=objc#${sections[3].anchor}`);
+    expect(thirdParent.findComponent(RouterLinkStub).props('to'))
+      .toEqual(`${$route.path}?language=objc#${sections[3].anchor}`);
     expect(thirdParent.find('.children').exists()).toBe(false);
   });
 
