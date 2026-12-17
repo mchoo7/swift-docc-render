@@ -13,6 +13,7 @@ import {
   RouterLinkStub,
 } from '@vue/test-utils';
 import DocumentationNav from 'docc-render/components/DocumentationTopic/DocumentationNav.vue';
+import { createCommentVNode } from 'vue';
 import { BreakpointName } from '@/utils/breakpoints';
 import BreakpointEmitter from '@/components/BreakpointEmitter.vue';
 import { SIDEBAR_HIDE_BUTTON_ID } from 'docc-render/constants/sidebar';
@@ -117,8 +118,13 @@ describe('DocumentationNav', () => {
       },
     });
 
-    // it doesn't have language toggle or sloths
+    // It has neither a language toggle nor a menu-items slot.
     expect(wrapper.findComponent(NavBase).props()).toHaveProperty('showActions', false);
+
+    wrapper = shallowMount(DocumentationNav, {
+      slots: { 'menu-items': () => createCommentVNode() },
+    });
+    expect(wrapper.findComponent(NavBase).props('showActions')).toBe(false);
   });
 
   it('accepts a hasNoBorder prop', async () => {

@@ -13,7 +13,7 @@
     class="card"
     :url="url"
     :class="classes"
-    v-bind="linkAriaTags"
+    v-bind="linkAriaTags()"
   >
     <CardCover
       :variants="imageVariants"
@@ -39,7 +39,7 @@
       >
         {{ title }}
       </div>
-      <div v-if="hasDefaultSlot" class="card-content" :id="contentId">
+      <div v-if="hasDefaultSlot()" class="card-content" :id="contentId">
         <slot />
       </div>
       <component
@@ -62,6 +62,7 @@ import DiagonalArrowIcon from 'theme/components/Icons/DiagonalArrowIcon.vue';
 import Reference from 'docc-render/components/ContentNode/Reference.vue';
 import CardSize from 'docc-render/constants/CardSize';
 import referencesProvider from 'docc-render/mixins/referencesProvider';
+import { hasSlotContent } from 'docc-render/utils/slot-utils';
 import { useId } from 'vue';
 import CardCover from './CardCover.vue';
 
@@ -85,16 +86,6 @@ export default {
     titleId: ({ componentId }) => `card_title_${componentId}`,
     contentId: ({ componentId }) => `card_content_${componentId}`,
     eyebrowId: ({ componentId }) => `card_eyebrow_${componentId}`,
-    hasDefaultSlot() {
-      const content = this.$slots.default ? this.$slots.default() : [];
-      return content.some(node => node.children !== '');
-    },
-    linkAriaTags: ({
-      titleId, eyebrowId, contentId, eyebrow, hasDefaultSlot,
-    }) => ({
-      'aria-labelledby': titleId.concat(eyebrow ? ` ${eyebrowId}` : ''),
-      'aria-describedby': hasDefaultSlot ? `${contentId}` : null,
-    }),
     classes: ({
       size,
       floatingStyle,
@@ -109,6 +100,18 @@ export default {
       references,
     }) => (references[image] || {}),
     imageVariants: ({ imageReference }) => imageReference.variants || [],
+  },
+  methods: {
+    hasDefaultSlot() {
+      return hasSlotContent(this.$slots.default?.());
+    },
+    linkAriaTags() {
+      const { titleId, eyebrowId, contentId, eyebrow } = this;
+      return {
+        'aria-labelledby': titleId.concat(eyebrow ? ` ${eyebrowId}` : ''),
+        'aria-describedby': this.hasDefaultSlot() ? contentId : null,
+      };
+    },
   },
   props: {
     linkText: {

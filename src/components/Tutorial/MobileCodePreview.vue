@@ -33,10 +33,10 @@
       />
     </CodeTheme>
     <CodeTheme class="preview-toggle-container">
-      <PreviewToggle :isActionable="!!$slots.default" @click="togglePreview" />
+      <PreviewToggle :isActionable="hasPreview()" @click="togglePreview" />
     </CodeTheme>
     <GenericModal
-      v-if="$slots.default"
+      v-if="hasPreview()"
       :theme="isTargetIDE ? 'dynamic' : 'light'"
       class="runtime-preview-modal"
       isFullscreen
@@ -55,6 +55,7 @@ import CodeListing from 'docc-render/components/ContentNode/CodeListing.vue';
 import MobileCodeListing from 'docc-render/components/ContentNode/MobileCodeListing.vue';
 import GenericModal from 'docc-render/components/GenericModal.vue';
 import referencesProvider from 'docc-render/mixins/referencesProvider';
+import { hasSlotContent } from 'docc-render/utils/slot-utils';
 import MobileCodePreviewToggle from './MobileCodePreviewToggle.vue';
 import BackgroundTheme from './BackgroundTheme.vue';
 import CodeTheme from './CodeTheme.vue';
@@ -98,6 +99,9 @@ export default {
     };
   },
   methods: {
+    hasPreview() {
+      return hasSlotContent(this.$slots.default?.());
+    },
     togglePreview() {
       this.previewIsVisible = !this.previewIsVisible;
     },

@@ -9,6 +9,7 @@
 */
 
 import { shallowMount } from '@vue/test-utils';
+import { createCommentVNode, Fragment, h, ref } from 'vue';
 import Card from 'docc-render/components/Card.vue';
 import CardSize from 'docc-render/constants/CardSize';
 import Reference from 'docc-render/components/ContentNode/Reference.vue';
@@ -233,6 +234,32 @@ describe('Card', () => {
     });
     await flushPromises();
     expect(wrapper.findComponent('.card-content').exists()).toBe(false);
+  });
+
+  it('updates the content and its description as a conditional slot changes', async () => {
+    const showContent = ref(false);
+    const wrapper = mountCard({
+      slots: {
+        default: () => h(Fragment, [
+          ' ',
+          showContent.value ? h('p', 'Card description') : createCommentVNode(),
+        ]),
+      },
+    });
+
+    expect(wrapper.find('.card-content').exists()).toBe(false);
+    expect(wrapper.attributes('aria-describedby')).toBeUndefined();
+
+    showContent.value = true;
+    await wrapper.vm.$nextTick();
+    const content = wrapper.get('.card-content');
+    expect(content.text()).toBe('Card description');
+    expect(wrapper.attributes('aria-describedby')).toBe(content.attributes('id'));
+
+    showContent.value = false;
+    await wrapper.vm.$nextTick();
+    expect(wrapper.find('.card-content').exists()).toBe(false);
+    expect(wrapper.attributes('aria-describedby')).toBeUndefined();
   });
 
   it('renders card as a `floatingStyle`', () => {

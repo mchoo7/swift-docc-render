@@ -9,6 +9,7 @@
 */
 
 import { shallowMount } from '@vue/test-utils';
+import { createCommentVNode } from 'vue';
 import MobileCodePreview from 'docc-render/components/Tutorial/MobileCodePreview.vue';
 import CodeListing from 'docc-render/components/ContentNode/CodeListing.vue';
 import MobileCodeListing from 'docc-render/components/ContentNode/MobileCodeListing.vue';
@@ -91,38 +92,36 @@ describe('MobileCodePreview', () => {
   });
 
   describe('runtime previews', () => {
-    const mountWithPreview = (hasPreview) => {
-      const slots = hasPreview ? ({
-        default: '<img src="media.jpg" />',
-      }) : null;
-
-      return shallowMount(MobileCodePreview, {
-        propsData: {
-          code: 'mycode',
-        },
-        provide: {
-          isTargetIDE: false,
-          store,
-        },
-        slots,
-      });
-    };
+    const mountWithPreview = slots => shallowMount(MobileCodePreview, {
+      propsData: {
+        code: 'mycode',
+      },
+      provide: {
+        isTargetIDE: false,
+        store,
+      },
+      slots,
+    });
 
     it('renders an actionable PreviewToggle when a runtime preview is provided', () => {
-      wrapper = mountWithPreview(true);
+      wrapper = mountWithPreview({ default: '<img src="media.jpg" />' });
 
       const mobilePreviewToggle = wrapper.findComponent(PreviewToggle);
       expect(mobilePreviewToggle.exists()).toBe(true);
-      expect(mobilePreviewToggle.props('isActionable'));
+      expect(mobilePreviewToggle.props('isActionable')).toBe(true);
     });
 
-    it('renders a disabled PreviewToggle when a runtime preview is not provided', () => {
-      wrapper = mountWithPreview(false);
+    it.each([undefined, { default: () => createCommentVNode() }])(
+      'renders a disabled PreviewToggle when the slot provides no preview (%s)',
+      (slots) => {
+        wrapper = mountWithPreview(slots);
 
-      const mobilePreviewToggle = wrapper.findComponent(PreviewToggle);
-      expect(mobilePreviewToggle.exists()).toBe(true);
-      expect(mobilePreviewToggle.props('isActionable')).toBe(false);
-    });
+        const mobilePreviewToggle = wrapper.findComponent(PreviewToggle);
+        expect(mobilePreviewToggle.exists()).toBe(true);
+        expect(mobilePreviewToggle.props('isActionable')).toBe(false);
+        expect(wrapper.find('.runtime-preview-modal').exists()).toBe(false);
+      },
+    );
 
     it('displays a modal to show the media preview when the toggle is clicked', async () => {
       const previewToggle = wrapper.findComponent(PreviewToggle);

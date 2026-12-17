@@ -18,7 +18,7 @@
     hasFullWidthBorder
     class="documentation-nav"
     :aria-label="$t('api-reference')"
-    :showActions="hasMenuItems"
+    :showActions="hasMenuItems()"
   >
     <template #pre-title="{ closeNav, isOpen, currentBreakpoint, className }" v-if="displaySidenav">
       <div :class="className">
@@ -42,7 +42,7 @@
     </template>
     <template #tray="{ closeNav }">
       <NavMenuItems
-        v-if="hasMenuItems"
+        v-if="hasMenuItems()"
         class="nav-menu-settings"
       >
         <LanguageToggle
@@ -69,6 +69,7 @@ import { BreakpointName } from 'docc-render/utils/breakpoints';
 import SidenavIcon from 'theme/components/Icons/SidenavIcon.vue';
 import { SIDEBAR_HIDE_BUTTON_ID } from 'docc-render/constants/sidebar';
 import { baseNavOpenSidenavButtonId } from 'docc-render/constants/nav';
+import { hasSlotContent } from 'docc-render/utils/slot-utils';
 import LanguageToggle from './DocumentationNav/LanguageToggle.vue';
 
 export default {
@@ -111,9 +112,11 @@ export default {
     BreakpointName: () => BreakpointName,
     hasLanguageToggle: ({ interfaceLanguage, swiftPath, objcPath }) => (
       !!(interfaceLanguage && (swiftPath || objcPath))),
-    hasMenuItems: ({ hasLanguageToggle, $slots }) => !!(hasLanguageToggle || $slots['menu-items']),
   },
   methods: {
+    hasMenuItems() {
+      return this.hasLanguageToggle || hasSlotContent(this.$slots['menu-items']?.());
+    },
     async handleSidenavToggle(closeNav, currentBreakpoint) {
       // close the navigation
       await closeNav();
