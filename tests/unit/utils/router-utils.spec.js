@@ -14,7 +14,7 @@ import {
 } from 'docc-render/constants/nav';
 import { documentationTopicName } from 'docc-render/constants/router';
 import {
-  scrollBehavior as originalScrollBehavior,
+  scrollBehavior,
   getCurrentLocation,
   restoreScrollOnReload,
   saveScrollOnReload,
@@ -42,9 +42,6 @@ describe('router-utils', () => {
   });
 
   describe('scrollBehavior', () => {
-    const mockApp = { app: { $nextTick: vi.fn().mockResolvedValue({}) } };
-    const scrollBehavior = originalScrollBehavior.bind(mockApp);
-
     const createRoute = (name, query, hash, meta) => ({
       name, query, hash, meta,
     });
@@ -55,10 +52,23 @@ describe('router-utils', () => {
       process.env.VUE_APP_TARGET = appTarget;
     });
 
-    it('resolves with the saved position', async () => {
+    it('waits for a frame before resolving with the saved position', async () => {
       const savedPosition = { left: 12, top: 34 };
-      const resolved = await scrollBehavior(routeFoo, routeBar, savedPosition);
-      expect(resolved).toEqual(savedPosition);
+      const requestFrame = vi.spyOn(window, 'requestAnimationFrame').mockReturnValue(1);
+      try {
+        const position = scrollBehavior(routeFoo, routeBar, savedPosition);
+        const onRestored = vi.fn();
+        position.then(onRestored);
+        await Promise.resolve();
+        expect(onRestored).not.toHaveBeenCalled();
+        expect(requestFrame).toHaveBeenCalledTimes(1);
+
+        const [[callback]] = requestFrame.mock.calls;
+        callback(0);
+        await expect(position).resolves.toEqual(savedPosition);
+      } finally {
+        requestFrame.mockRestore();
+      }
     });
 
     it('resolves as false if two urls are the same and have no `hash`', async () => {

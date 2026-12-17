@@ -12,7 +12,6 @@ import {
   baseNavHeight,
   baseNavHeightSmallBreakpoint,
 } from 'docc-render/constants/nav';
-import { nextTick } from 'vue';
 import { documentationTopicName } from 'docc-render/constants/router';
 import { BreakpointAttributes } from 'docc-render/utils/breakpoints';
 import { waitFrames } from 'docc-render/utils/loading';
@@ -42,11 +41,11 @@ function getBaseNavOffset() {
 export async function scrollBehavior(to, from, savedPosition) {
   if (savedPosition) {
     // Wait until the page has been rendered, then scroll to the saved
-    // position. If we resolve too early, `savedPosition.y` could be
+    // position. If we resolve too early, `savedPosition.top` could be
     // outside the bounds of the app's non-rendered page, which is
     // header + loading-placeholder + footer. This would result in the
     // browser displaying the top of the page and no scrolling to occur.
-    await nextTick();
+    await waitFrames(2);
     return savedPosition;
   }
   if (to.meta && to.meta.preventScrolling) {
