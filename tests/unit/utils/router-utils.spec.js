@@ -21,8 +21,6 @@ import {
 } from 'docc-render/utils/router-utils';
 import { EXTRA_DOCUMENTATION_OFFSET } from '@/utils/scroll-offset';
 
-const appTarget = process.env.VUE_APP_TARGET;
-
 const sessionStorage = {
   getItem: vi.fn(),
   setItem: vi.fn(),
@@ -49,7 +47,11 @@ describe('router-utils', () => {
     const routeBar = createRoute('bar', {}, 'bar');
 
     beforeEach(() => {
-      process.env.VUE_APP_TARGET = appTarget;
+      vi.stubEnv('VUE_APP_TARGET', '');
+    });
+
+    afterEach(() => {
+      vi.unstubAllEnvs();
     });
 
     it('waits for a frame before resolving with the saved position', async () => {
@@ -84,7 +86,7 @@ describe('router-utils', () => {
     });
 
     it('resolves with an element and zero offset if passed `hash` but in IDE target', async () => {
-      process.env.VUE_APP_TARGET = 'ide';
+      vi.stubEnv('VUE_APP_TARGET', 'ide');
       const resolved = await scrollBehavior(routeFoo, routeBar);
       expect(resolved).toEqual({ el: routeFoo.hash, left: 0, top: 0 });
     });

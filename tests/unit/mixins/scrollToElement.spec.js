@@ -23,6 +23,14 @@ describe('scrollToElement', () => {
   const scrollOffset = { left: 0, top: 52 };
   const anchor = 'heres-why';
 
+  beforeEach(() => {
+    vi.stubEnv('VUE_APP_TARGET', '');
+  });
+
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
   const wrapper = shallowMount({
     name: 'MyComponent',
     mixins: [scrollToElement],
