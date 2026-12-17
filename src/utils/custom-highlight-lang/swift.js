@@ -13,6 +13,8 @@ import swift from 'highlight.js/lib/languages/swift';
 export default function swiftOverride(hljs) {
   const language = swift(hljs);
 
+  // Recent Highlight.js versions handle class functions in a separate mode.
+  // Keep the override for older versions that still use beginKeywords for classes.
   const isClassMode = ({ beginKeywords = '' }) => beginKeywords
     .split(' ')
     .includes('class');

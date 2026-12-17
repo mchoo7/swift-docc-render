@@ -8,40 +8,26 @@
  * See https://swift.org/CONTRIBUTORS.txt for Swift project authors
 */
 
-import hljs from 'highlight.js';
+import hljs from 'highlight.js/lib/core';
 import swift from 'docc-render/utils/custom-highlight-lang/swift';
 
 describe('swift', () => {
+  let highlighter;
   let language;
 
   beforeEach(() => {
-    language = swift(hljs);
+    highlighter = hljs.newInstance();
+    language = swift(highlighter);
+    highlighter.registerLanguage('swift', () => language);
   });
 
   it('recognizes the `distributed` keyword', () => {
     expect(language.keywords.keyword.includes('distributed')).toBe(true);
   });
 
-  describe('class mode', () => {
-    let mode;
-
-    beforeEach(() => {
-      mode = language.contains.find(m => (
-        Array.isArray(m.begin)
-        && m.begin.length > 0
-        && m.begin[0].test('class Foobar {')
-      ));
-    });
-
-    it('does not have a `beginKeywords` attribute anymore', () => {
-      expect(mode).toBeDefined();
-      expect(mode.beginKeywords).toBeFalsy();
-    });
-
-    it('does have a new `begin` attribute', () => {
-      expect(mode).toBeDefined();
-      expect(Array.isArray(mode.begin)).toBe(true);
-      expect(mode.begin[0]).toEqual(/(struct|protocol|class|extension|enum|actor)/);
-    });
+  it('highlights the type name in a class declaration', () => {
+    const { value } = highlighter.highlight('class Foobar {}', { language: 'swift' });
+    expect(value).toContain('<span class="hljs-keyword">class</span>');
+    expect(value).toContain('<span class="hljs-title class_">Foobar</span>');
   });
 });

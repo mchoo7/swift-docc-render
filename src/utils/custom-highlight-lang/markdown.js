@@ -110,7 +110,7 @@ export default function markdownOverride(hljs) {
 
   // it prevents lines starting with 4 spaces or a tab from being code types
   const code = basicMarkdown.contains.find(({ className }) => className === 'code');
-  code.variants = code.variants.filter(({ begin }) => !begin.includes('( {4}|\\t)'));
+  code.variants = code.variants.filter(({ begin }) => !String(begin).includes('( {4}|\\t)'));
   const contains = [...basicMarkdown.contains.filter(({ className }) => className !== 'code'), code];
 
   return {

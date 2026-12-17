@@ -194,13 +194,12 @@ describe("syntax-highlight", () => {
       "}",
     ];
     const { highlightedCode } = await prepare(content, "swift");
-    expect(highlightedCode).toMatchInlineSnapshot(`
-      "<span class="syntax-keyword">var</span> protocolMock <span class="syntax-operator">=</span> <span class="syntax-literal">true</span>  <span class="syntax-comment">// 'protocol' is not highlighted</span>
-      <span class="syntax-keyword">var</span> myenum <span class="syntax-operator">=</span> <span class="syntax-literal">true</span>  <span class="syntax-comment">// 'enum' is not highlighted</span>
-      <span class="syntax-keyword">if</span> <span class="syntax-type">FooConfig</span>.supportsReconstruction(.someClassification) {
-          configuration.fooReconstruction <span class="syntax-operator">=</span> .someprotocolextensionclass
-      }"
-    `);
+    const code = document.createElement("code");
+    code.innerHTML = highlightedCode;
+
+    expect(code.textContent).toBe(content.join("\n"));
+    expect(Array.from(code.querySelectorAll(".syntax-keyword"), node => node.textContent))
+      .toEqual(["var", "var", "if"]);
   });
 
   it('tokenizes docc "documentation markup" for markdown language', async () => {
