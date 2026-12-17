@@ -80,7 +80,7 @@ describe('SectionIntro', () => {
     expect(eyebrowLink.exists()).toBe(true);
 
     expect(eyebrowLink.props('to')).toEqual({
-      hash: propsData.sectionAnchor,
+      hash: `#${propsData.sectionAnchor}`,
       path: $route.path,
       query: $route.query,
     });

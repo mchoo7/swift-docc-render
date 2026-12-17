@@ -114,7 +114,7 @@ export default {
     sectionLink() {
       return {
         path: this.$route.path,
-        hash: this.sectionAnchor,
+        hash: `#${this.sectionAnchor}`,
         query: this.$route.query,
       };
     },
