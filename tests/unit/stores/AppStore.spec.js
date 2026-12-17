@@ -8,39 +8,60 @@
  * See https://swift.org/CONTRIBUTORS.txt for Swift project authors
 */
 
-import AppStore from 'docc-render/stores/AppStore';
 import ColorScheme from 'docc-render/constants/ColorScheme';
 import ImageLoadingStrategy from 'docc-render/constants/ImageLoadingStrategy';
 import Settings from 'docc-render/utils/settings';
 
 describe('AppStore', () => {
+  let AppStore;
+
+  beforeEach(async () => {
+    vi.resetModules();
+    vi.stubEnv('VUE_APP_TARGET', '');
+    vi.stubGlobal('matchMedia', vi.fn(query => ({
+      matches: query === '(prefers-color-scheme: light)',
+    })));
+    localStorage.clear();
+    ({ default: AppStore } = await import('docc-render/stores/AppStore'));
+  });
+
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    vi.unstubAllGlobals();
+  });
+
   it('has a default state', () => {
     expect(AppStore.state).toEqual({
       imageLoadingStrategy: ImageLoadingStrategy.lazy,
-      preferredColorScheme: ColorScheme.light,
-      supportsAutoColorScheme: false,
+      preferredColorScheme: ColorScheme.auto,
+      supportsAutoColorScheme: true,
       systemColorScheme: ColorScheme.light,
       preferredLocale: null,
       availableLocales: [],
     });
   });
 
+  it('defaults to light when automatic color schemes are unavailable', async () => {
+    vi.stubGlobal('matchMedia', undefined);
+    vi.resetModules();
+    const { default: store } = await import('docc-render/stores/AppStore');
+
+    expect(store.state.preferredColorScheme).toBe(ColorScheme.light);
+    expect(store.state.supportsAutoColorScheme).toBe(false);
+  });
+
   it('has correct state in IDE mode', () => {
-    const originalTarget = process.env.VUE_APP_TARGET;
-    process.env.VUE_APP_TARGET = 'ide';
+    vi.stubEnv('VUE_APP_TARGET', 'ide');
     AppStore.reset();
 
     expect(AppStore.state).toEqual({
       imageLoadingStrategy: ImageLoadingStrategy.eager,
-      preferredColorScheme: ColorScheme.light,
-      supportsAutoColorScheme: false,
+      preferredColorScheme: ColorScheme.auto,
+      supportsAutoColorScheme: true,
       systemColorScheme: ColorScheme.light,
       preferredLocale: null,
       availableLocales: [],
     });
-
-    // restore target
-    process.env.VUE_APP_TARGET = originalTarget;
   });
 
   describe('setImageLoadingStrategy', () => {
@@ -52,9 +73,9 @@ describe('AppStore', () => {
 
   describe('setPreferredColorScheme', () => {
     it('sets the `preferredColorScheme` state', () => {
-      AppStore.setPreferredColorScheme(ColorScheme.auto);
-      expect(AppStore.state.preferredColorScheme).toBe(ColorScheme.auto);
-      expect(Settings.preferredColorScheme).toBe(ColorScheme.auto);
+      AppStore.setPreferredColorScheme(ColorScheme.dark);
+      expect(AppStore.state.preferredColorScheme).toBe(ColorScheme.dark);
+      expect(Settings.preferredColorScheme).toBe(ColorScheme.dark);
     });
   });
 
@@ -67,22 +88,23 @@ describe('AppStore', () => {
 
   describe('syncPreferredColorScheme', () => {
     it('sets the `syncPreferredColorScheme` state', () => {
+      Settings.preferredColorScheme = ColorScheme.dark;
       AppStore.syncPreferredColorScheme();
-      expect(AppStore.state.preferredColorScheme).toBe(Settings.preferredColorScheme);
+      expect(AppStore.state.preferredColorScheme).toBe(ColorScheme.dark);
     });
   });
 
-  it('resets the state', () => {
+  it('resets the state while keeping the stored color scheme', () => {
     AppStore.setImageLoadingStrategy(ImageLoadingStrategy.eager);
-    AppStore.setPreferredColorScheme(ColorScheme.auto);
+    AppStore.setPreferredColorScheme(ColorScheme.dark);
     AppStore.setSystemColorScheme(ColorScheme.dark);
     AppStore.syncPreferredColorScheme();
     AppStore.reset();
 
     expect(AppStore.state).toEqual({
       imageLoadingStrategy: ImageLoadingStrategy.lazy,
-      preferredColorScheme: ColorScheme.auto,
-      supportsAutoColorScheme: false,
+      preferredColorScheme: ColorScheme.dark,
+      supportsAutoColorScheme: true,
       systemColorScheme: ColorScheme.light,
       preferredLocale: null,
       availableLocales: [],
