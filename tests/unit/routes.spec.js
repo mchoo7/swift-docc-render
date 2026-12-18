@@ -9,8 +9,15 @@
 */
 
 import { createMemoryHistory, createRouter } from 'vue-router';
+import { config, mount } from '@vue/test-utils';
+import LinkableHeading from 'docc-render/components/ContentNode/LinkableHeading.vue';
 import LocaleSelector from 'docc-render/components/LocaleSelector.vue';
+import OnThisPageNav from 'docc-render/components/OnThisPageNav.vue';
 import SuggestLang from 'docc-render/components/SuggestLang.vue';
+import MobileDropdown from 'docc-render/components/Tutorial/NavigationBar/MobileDropdown.vue';
+import SectionIntro from 'docc-render/components/Tutorial/SectionIntro.vue';
+import TutorialsNavigationLink
+  from 'docc-render/components/TutorialsOverview/TutorialsNavigationLink.vue';
 import { defaultLocale } from 'theme/lang/index';
 import { addPrefixedRoutes } from 'docc-render/utils/route-utils';
 import { fallbackRoutes, pagesRoutes } from 'docc-render/routes';
@@ -25,6 +32,108 @@ const createTestRouter = () => createRouter({
     ...addPrefixedRoutes(pagesRoutes),
     ...fallbackRoutes,
   ].map(route => ({ ...route, component: stub })),
+});
+
+describe('in-page links', () => {
+  const documentationPath = '/documentation/swiftui/view';
+  const overviewPath = '/tutorials/swiftui';
+  const tutorialPath = `${overviewPath}/creating-and-combining-views`;
+  const routerLinkStub = config.global.stubs['router-link'];
+
+  beforeEach(() => {
+    delete config.global.stubs['router-link'];
+  });
+
+  afterEach(() => {
+    config.global.stubs['router-link'] = routerLinkStub;
+  });
+
+  it.each([
+    {
+      component: LinkableHeading,
+      path: documentationPath,
+      selector: 'a.header-anchor',
+      options: { props: { anchor: 'overview' }, slots: { default: 'Overview' } },
+    },
+    {
+      component: OnThisPageNav,
+      path: documentationPath,
+      selector: 'a.base-link',
+      options: {
+        provide: {
+          store: {
+            state: { onThisPageSections: [{ anchor: 'overview', title: 'Overview', level: 2 }] },
+            setCurrentPageSection: vi.fn(),
+          },
+        },
+      },
+    },
+    {
+      component: SectionIntro,
+      path: tutorialPath,
+      selector: '.eyebrow a',
+      options: {
+        props: {
+          sectionAnchor: 'overview',
+          sectionNumber: 1,
+          content: [],
+          media: '',
+          title: 'Overview',
+        },
+        stubs: { ContentNode: true },
+      },
+    },
+    {
+      component: TutorialsNavigationLink,
+      path: overviewPath,
+      selector: 'a.tutorials-navigation-link',
+      options: { slots: { default: 'Overview' } },
+    },
+    {
+      component: MobileDropdown,
+      path: tutorialPath,
+      selector: 'a.section',
+      options: {
+        props: {
+          currentOption: 'Overview',
+          options: [{ reference: 'chapter', projects: [{ reference: 'tutorial' }] }],
+          sections: [{ title: 'Overview', path: '#overview' }],
+        },
+        provide: {
+          store: {
+            state: {
+              references: {
+                chapter: { url: overviewPath, title: 'Chapter' },
+                tutorial: { url: tutorialPath, title: 'Tutorial' },
+              },
+            },
+          },
+        },
+      },
+    },
+  ])('$component.name links to a section without marking it as the current page', async ({
+    component, path, selector, options,
+  }) => {
+    const router = createTestRouter();
+    await router.push(`${path}?context=foo`);
+    const wrapper = mount(component, {
+      ...options,
+      global: {
+        plugins: [router],
+      },
+    });
+    try {
+      const link = wrapper.get(selector);
+      expect(link.attributes('href')).toBe(`${path}?context=foo#overview`);
+      expect(link.classes()).toContain('router-link-exact-active');
+      expect(link.attributes('aria-current')).toBeUndefined();
+      if (component === MobileDropdown) {
+        expect(wrapper.get('a.tutorial').attributes('aria-current')).toBe('page');
+      }
+    } finally {
+      wrapper.unmount();
+    }
+  });
 });
 
 describe('routes', () => {

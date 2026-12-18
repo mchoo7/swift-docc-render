@@ -17,6 +17,7 @@
       >
         <router-link
           :to="item.url"
+          :aria-current="null"
           class="base-link"
           @click="handleFocusAndScroll(item.anchor)"
         >

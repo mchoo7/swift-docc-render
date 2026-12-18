@@ -14,7 +14,7 @@
       <Column class="left">
         <Headline :level="2">
           <template #eyebrow>
-            <router-link :to="sectionLink">
+            <router-link :to="sectionLink" :aria-current="null">
               {{ $t('sections.title', { number: sectionNumber }) }}
             </router-link>
           </template>

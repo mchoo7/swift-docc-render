@@ -16,6 +16,7 @@
     <router-link
       v-if="shouldLink"
       :to="linkWithAnchor"
+      :aria-current="null"
       :data-after-text="$t('accessibility.in-page-link')"
       class="header-anchor"
       @click="handleFocusAndScroll(anchor)"

@@ -43,6 +43,7 @@
                 >
                   <router-link
                     :to="sectionLinkUrl(section.path, $route, $router)"
+                    :aria-current="null"
                     :value="section.title"
                     :class="classesFor(section)"
                     @click="onClick(section)"

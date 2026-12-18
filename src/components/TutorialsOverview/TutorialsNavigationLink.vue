@@ -13,6 +13,7 @@
     class="tutorials-navigation-link"
     :class="{ active }"
     :to="fragment"
+    :aria-current="null"
     @click="handleFocusAndScroll(anchor)"
   >
     <slot />
