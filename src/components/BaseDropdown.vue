@@ -16,12 +16,12 @@
   >
     <slot
       name="dropdown"
-      :dropdownClasses="dropdownClasses"
+      :dropdownClasses="dropdownClasses()"
       :value="effectiveValue"
     >
       <select
         v-model="selectedValue"
-        :class="dropdownClasses"
+        :class="dropdownClasses()"
         v-bind="selectAttrs"
       >
         <slot />
@@ -29,7 +29,7 @@
     </slot>
     <InlineChevronDownIcon class="form-icon" aria-hidden="true" />
     <span
-      v-if="$slots.eyebrow"
+      v-if="hasEyebrow()"
       class="form-label"
       aria-hidden="true"
     >
@@ -41,6 +41,7 @@
 
 <script>
 import InlineChevronDownIcon from 'theme/components/Icons/InlineChevronDownIcon.vue';
+import { hasSlotContent } from 'docc-render/utils/slot-utils';
 
 /**
  * A basic dropdown component to use when a simple `select` element is sufficient.
@@ -81,10 +82,15 @@ export default {
       delete attrs.style;
       return attrs;
     },
-    dropdownClasses({ effectiveValue }) {
+  },
+  methods: {
+    hasEyebrow() {
+      return hasSlotContent(this.$slots.eyebrow?.());
+    },
+    dropdownClasses() {
       return ['form-dropdown', {
-        'form-dropdown-selectnone': effectiveValue === '',
-        'no-eyebrow': !this.$slots.eyebrow,
+        'form-dropdown-selectnone': this.effectiveValue === '',
+        'no-eyebrow': !this.hasEyebrow(),
       }];
     },
   },

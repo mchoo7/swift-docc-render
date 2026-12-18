@@ -10,6 +10,7 @@
 
 import BaseDropdown from 'docc-render/components/BaseDropdown.vue';
 import { shallowMount } from '@vue/test-utils';
+import { createCommentVNode, ref } from 'vue';
 
 const { InlineChevronDownIcon } = BaseDropdown.components;
 const EmptyClass = 'form-dropdown-selectnone';
@@ -147,6 +148,29 @@ describe('BaseDropdown', () => {
     expect(label.exists()).toBe(true);
     expect(label.text()).toEqual('Foo');
     expect(label.attributes()).toHaveProperty('aria-hidden', 'true');
+  });
+
+  it('updates the label and spacing when a conditional eyebrow slot changes', async () => {
+    const showEyebrow = ref(false);
+    const wrapper = createWrapper({
+      slots: {
+        eyebrow: () => (showEyebrow.value ? 'Foo' : createCommentVNode()),
+      },
+    });
+    const dropdown = wrapper.get('select');
+
+    expect(dropdown.classes()).toContain('no-eyebrow');
+    expect(wrapper.find('.form-label').exists()).toBe(false);
+
+    showEyebrow.value = true;
+    await wrapper.vm.$nextTick();
+    expect(dropdown.classes()).not.toContain('no-eyebrow');
+    expect(wrapper.get('.form-label').text()).toBe('Foo');
+
+    showEyebrow.value = false;
+    await wrapper.vm.$nextTick();
+    expect(dropdown.classes()).toContain('no-eyebrow');
+    expect(wrapper.find('.form-label').exists()).toBe(false);
   });
 
   it('renders a chevron', () => {
