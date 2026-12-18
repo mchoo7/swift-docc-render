@@ -162,19 +162,19 @@ a {
   display: flex;
   align-items: baseline;
   @include font-styles(metadata-item-duration);
+  line-height: 1.8rem;
   @include breakpoint(small) {
     line-height: 1.3rem;
   }
-  line-height: 1.8rem;
 }
 
 .minutes {
   display: inline-block;
   @include font-styles(metadata-item-duration-minutes);
+  line-height: 1.3rem;
   @include breakpoint(small) {
     line-height: .8rem;
   }
-  line-height: 1.3rem;
 }
 
 .item-large-icon {
