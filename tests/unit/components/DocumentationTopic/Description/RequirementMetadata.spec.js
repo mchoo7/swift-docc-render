@@ -29,8 +29,7 @@ describe('RequirementMetadata', () => {
         defaultImplementationsCount: 1,
       },
     });
-    expect(wrapper.text().startsWith('required')).toBe(true);
-    expect(wrapper.text().endsWith('metadata.default-implementation')).toBe(true);
+    expect(wrapper.text()).toBe('required metadata.default-implementation');
   });
 
   it('adds "Default implementations provided." text with multiple default implementations', () => {
@@ -39,7 +38,6 @@ describe('RequirementMetadata', () => {
         defaultImplementationsCount: 2,
       },
     });
-    expect(wrapper.text().startsWith('required')).toBe(true);
-    expect(wrapper.text().endsWith('metadata.default-implementation')).toBe(true);
+    expect(wrapper.text()).toBe('required metadata.default-implementation');
   });
 });
