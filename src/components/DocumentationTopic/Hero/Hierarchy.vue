@@ -185,7 +185,7 @@ export default {
   }
 
   // make sure the root-hierarchy has a limit as well
-  .root-hierarchy .item {
+  .root-hierarchy :deep(.item) {
     @include truncate(10rem);
   }
 }
