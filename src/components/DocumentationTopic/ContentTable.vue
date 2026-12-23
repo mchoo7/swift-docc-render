@@ -52,7 +52,7 @@ export default {
   &.minimized-container {
     --section-spacing-single-side: 1.5em;
 
-    .contenttable-section {
+    :slotted(.contenttable-section) {
       padding-top: var(--section-spacing-single-side);
     }
   }

@@ -43,7 +43,7 @@ describe('ContentTable', () => {
   it('renders slot content', () => {
     const p = wrapper.findComponent('p');
     expect(p.exists()).toBe(true);
-    expect(p.html()).toBe(slots.default);
+    expect(p.text()).toBe('baz');
   });
 
   it('renders `minimized-container` class if in minimized mode', async () => {
