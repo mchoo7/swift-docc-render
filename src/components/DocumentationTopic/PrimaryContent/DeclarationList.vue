@@ -174,7 +174,7 @@ export default {
     width: 100%;
   }
 
-  &.expand-enter, &.expand-leave-to {
+  &.expand-enter-from, &.expand-leave-to {
     opacity: 0;
 
     .source {

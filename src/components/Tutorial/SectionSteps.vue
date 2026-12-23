@@ -526,7 +526,7 @@ $rhs-col-width-max: 921px;
   transition: opacity .3s ease-in-out;
 }
 
-.fade-enter, .fade-leave-to {
+.fade-enter-from, .fade-leave-to {
   opacity: 0;
 }
 </style>

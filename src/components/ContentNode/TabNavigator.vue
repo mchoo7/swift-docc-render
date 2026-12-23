@@ -141,7 +141,7 @@ export default {
   transition: opacity 0.2s ease-in-out;
 }
 
-.fade-enter, .fade-leave-to {
+.fade-enter-from, .fade-leave-to {
   opacity: 0;
 }
 
