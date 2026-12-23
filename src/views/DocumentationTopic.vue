@@ -318,7 +318,7 @@ export default {
   async beforeRouteUpdate(to, from) {
     if (to.path === from.path && to.query.language === Language.objectiveC.key.url
       && from?.query?.language !== Language.objectiveC.key.url && this.objcOverrides) {
-      this.applyObjcOverrides();
+      this.updateContentAfterNavigation(to, () => this.applyObjcOverrides());
     } else if (shouldFetchDataForRouteUpdate(to, from)) {
       let navigationResult;
       let data;
@@ -330,12 +330,14 @@ export default {
         return error;
       }
       if (navigationResult !== undefined) return navigationResult;
-      this.topicDataObjc = null;
-      this.topicData = data;
-      if (to.query.language === Language.objectiveC.key.url && this.objcOverrides) {
-        this.applyObjcOverrides();
-      }
-      updateLocale(to.params.locale, this);
+      this.updateContentAfterNavigation(to, () => {
+        this.topicDataObjc = null;
+        this.topicData = data;
+        if (to.query.language === Language.objectiveC.key.url && this.objcOverrides) {
+          this.applyObjcOverrides();
+        }
+        updateLocale(to.params.locale, this);
+      });
     }
     return undefined;
   },

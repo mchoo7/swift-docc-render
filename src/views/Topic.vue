@@ -106,8 +106,10 @@ export default {
         return error;
       }
       if (navigationResult !== undefined) return navigationResult;
-      this.topicData = data;
-      updateLocale(to.params.locale, this);
+      this.updateContentAfterNavigation(to, () => {
+        this.topicData = data;
+        updateLocale(to.params.locale, this);
+      });
     }
     return undefined;
   },

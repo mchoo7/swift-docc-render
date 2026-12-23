@@ -16,6 +16,7 @@ import NavBase from 'docc-render/components/NavBase.vue';
 import { TopicSectionsStyle } from '@/constants/TopicSectionsStyle';
 import DocumentationLayout from 'docc-render/components/DocumentationLayout.vue';
 import onThisPageRegistrator from '@/mixins/onThisPageRegistrator';
+import communicationBridgeUtils from 'docc-render/mixins/communicationBridgeUtils';
 import { getSetting } from 'docc-render/utils/theme-settings';
 import { flushPromises } from '../../../test-utils';
 
@@ -612,8 +613,8 @@ describe('DocumentationTopic', () => {
       ...from,
       query: { language: 'objc' },
     };
-    // there is probably a more realistic way to simulate this
     await DocumentationTopic.beforeRouteUpdate.call(wrapper.vm, to, from);
+    communicationBridgeUtils.watch.$route.handler.call(wrapper.vm, to);
 
     // check that the provided override data has been applied after updating the
     // route with the "language=objc" query param and also ensure that new data
@@ -647,8 +648,8 @@ describe('DocumentationTopic', () => {
       query: { language: 'objc' },
     };
     const from = mocks.$route;
-    // there is probably a more realistic way to simulate this
     await DocumentationTopic.beforeRouteUpdate.call(wrapper.vm, to, from);
+    communicationBridgeUtils.watch.$route.handler.call(wrapper.vm, to);
 
     // check that the provided override data has been applied after updating the
     // route with the "language=objc" query param and ensure that new data has
@@ -681,8 +682,8 @@ describe('DocumentationTopic', () => {
       ...from,
       query: { language: 'objc' },
     };
-    // there is probably a more realistic way to simulate this
     await DocumentationTopic.beforeRouteUpdate.call(wrapper.vm, to, from);
+    communicationBridgeUtils.watch.$route.handler.call(wrapper.vm, to);
 
     // udpate the URL again, this time just changing the hash
     // this would crash if the patch mistakenly gets applied twice

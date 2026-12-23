@@ -9,6 +9,19 @@
 */
 
 export default {
+  data() {
+    return { routeContentUpdates: new WeakMap() };
+  },
+  watch: {
+    $route: {
+      flush: 'sync',
+      handler(route) {
+        const update = this.routeContentUpdates.get(route);
+        this.routeContentUpdates.delete(route);
+        if (update) update();
+      },
+    },
+  },
   inject: {
     performanceMetricsEnabled: {
       default: false,
@@ -18,6 +31,11 @@ export default {
     },
   },
   methods: {
+    // The router updates $route after it commits the URL. Keep a pending
+    // update tied to that exact navigation so canceled updates are discarded.
+    updateContentAfterNavigation(route, update) {
+      this.routeContentUpdates.set(route, update);
+    },
     // This function should be called every time a view's main content has been rendered and patched
     // onto the DOM.
     newContentMounted() {
