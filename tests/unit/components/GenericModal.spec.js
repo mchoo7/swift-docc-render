@@ -9,11 +9,12 @@
 */
 
 import GenericModal from 'docc-render/components/GenericModal.vue';
-import { shallowMount } from '@vue/test-utils';
+import { mount, shallowMount } from '@vue/test-utils';
 import scrollLock from 'docc-render/utils/scroll-lock';
 import FocusTrap from 'docc-render/utils/FocusTrap';
 import changeElementVOVisibility from 'docc-render/utils/changeElementVOVisibility';
-import { Portal } from 'portal-vue';
+import { Portal, PortalTarget } from 'portal-vue';
+import { h, nextTick, ref } from 'vue';
 import { createEvent as createBaseEvent, flushPromises } from '../../../test-utils';
 
 vi.mock('docc-render/utils/changeElementVOVisibility', () => ({
@@ -367,6 +368,46 @@ describe('GenericModal', () => {
     });
     expect(document.activeElement).toBe(button);
     expect(wrapper.emitted('close')).toBeTruthy();
+  });
+
+  it('returns focus to the opener on Escape after portaled content takes focus', async () => {
+    const visible = ref(false);
+    const AutofocusInput = {
+      mounted() {
+        this.$nextTick(() => {
+          if (visible.value) this.$el.focus();
+        });
+      },
+      render: () => h('input'),
+    };
+    const wrapper = mount({
+      render: () => h('div', [
+        h('button', { onClick: () => { visible.value = true; } }, 'Open'),
+        h(GenericModal, {
+          visible: visible.value,
+          showClose: false,
+          'onUpdate:visible': (value) => { visible.value = value; },
+        }, { default: () => h(AutofocusInput) }),
+        h(PortalTarget, { name: 'modal-destination' }),
+      ]),
+    }, { attachTo: document.body });
+
+    try {
+      await flushPromises();
+      const opener = wrapper.get('button');
+      opener.element.focus();
+      await opener.trigger('click');
+      await flushPromises();
+      const input = wrapper.get('input').element;
+      expect(document.activeElement).toBe(input);
+
+      document.dispatchEvent(createEvent('Escape'));
+      await nextTick();
+      expect(input.isConnected).toBe(false);
+      expect(document.activeElement).toBe(opener.element);
+    } finally {
+      wrapper.unmount();
+    }
   });
 
   it('removes the scroll lock before destroying', () => {

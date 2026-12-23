@@ -165,11 +165,12 @@ export default {
   },
   methods: {
     async onShow() {
+      // Capture the opener before the portal mounts and its content can move focus.
+      this.lastFocusItem = document.activeElement;
       // make sure PortalVue is ready
       await this.$nextTick();
       // lock scroll
       scrollLock.lockScroll(this.$refs.container);
-      // remember last focus item
       await this.focusCloseButton();
       // update the focus container
       this.focusTrapInstance.updateFocusContainer(this.$refs.container);
@@ -240,7 +241,6 @@ export default {
       this.prefersDarkStyle = matches;
     },
     async focusCloseButton() {
-      this.lastFocusItem = document.activeElement;
       // focus close button
       await this.$nextTick();
       if (this.$refs.close) this.$refs.close.focus();
