@@ -673,7 +673,7 @@ $content-max-width: map-deep-get($breakpoint-attributes, (nav, large, content-wi
   }
 }
 
-.nav-title {
+.nav-title, :slotted(.nav-title) {
   height: $nav-height;
   @include font-styles(nav-title);
   display: flex;
@@ -686,7 +686,9 @@ $content-max-width: map-deep-get($breakpoint-attributes, (nav, large, content-wi
     padding-top: 0;
     height: $nav-height-small;
   }
+}
 
+.nav-title {
   :deep(span) {
     line-height: initial;
   }
