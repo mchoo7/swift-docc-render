@@ -21,6 +21,9 @@ import TutorialsNavigationLink
 import { defaultLocale } from 'theme/lang/index';
 import { addPrefixedRoutes } from 'docc-render/utils/route-utils';
 import { fallbackRoutes, pagesRoutes } from 'docc-render/routes';
+import FetchError from 'docc-render/errors/FetchError';
+import SwiftDocCRenderRouter from 'docc-render/setup-utils/SwiftDocCRenderRouter';
+import { saveScrollOnReload } from 'docc-render/utils/router-utils';
 
 const stub = { render: () => null };
 
@@ -32,6 +35,43 @@ const createTestRouter = () => createRouter({
     ...addPrefixedRoutes(pagesRoutes),
     ...fallbackRoutes,
   ].map(route => ({ ...route, component: stub })),
+});
+
+it('renders the server-error route at the failed URL', async () => {
+  const history = createMemoryHistory('/docs');
+  const path = '/documentation/example%2Fsymbol/';
+  const url = `${path}?context=example&tag=one&tag=two#overview`;
+  const router = SwiftDocCRenderRouter({
+    history,
+    routes: [
+      {
+        ...pagesRoutes.find(route => route.name === 'documentation-topic'),
+        component: stub,
+        beforeEnter(to) {
+          throw new FetchError(to);
+        },
+      },
+      ...fallbackRoutes.map(route => ({ ...route, component: stub })),
+    ],
+    scrollBehavior: () => false,
+  });
+  try {
+    expect(router.resolve(path).name).toBe('documentation-topic');
+    expect(router.resolve('/missing').name).toBe('not-found');
+    const redirected = new Promise((resolve) => {
+      const remove = router.afterEach((to) => {
+        if (to.name === 'server-error') {
+          remove();
+          resolve(to);
+        }
+      });
+    });
+    await expect(router.push(url)).rejects.toBeInstanceOf(FetchError);
+    await expect(redirected).resolves.toMatchObject({ fullPath: url });
+    expect(history.location).toBe(url);
+  } finally {
+    window.removeEventListener('unload', saveScrollOnReload);
+  }
 });
 
 describe('in-page links', () => {

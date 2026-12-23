@@ -20,6 +20,7 @@ import {
   scrollBehavior,
 } from 'docc-render/utils/router-utils';
 import routes, { fallbackRoutes } from 'docc-render/routes';
+import { serverErrorRouteName } from 'docc-render/constants/router';
 import { baseUrl } from 'docc-render/utils/theme-settings';
 import { addPrefixedRoutes } from 'docc-render/utils/route-utils';
 
@@ -57,14 +58,27 @@ export default function createRouterInstance(routerConfig = {}) {
       window.history.scrollRestoration = 'manual';
     }
     restoreScrollOnReload();
+  }, () => {
+    // The initial navigation can fail before the error view is shown.
   });
 
   if (process.env.VUE_APP_TARGET !== 'ide') {
-    router.onError((error) => {
-      const { route = { path: '/' } } = error;
+    router.onError((error, to) => {
+      const { path, query, hash } = error.route || to;
+      const pathMatch = path === '/' ? [] : path.slice(1).split('/').map((segment) => {
+        // Router params are decoded values. Pass each segment separately so
+        // encoded slashes stay inside the segment they came from.
+        try {
+          return decodeURIComponent(segment);
+        } catch {
+          return segment;
+        }
+      });
       router.replace({
-        name: 'server-error',
-        params: { pathMatch: route.path.split('/').filter(Boolean) },
+        name: serverErrorRouteName,
+        params: { pathMatch },
+        query,
+        hash,
       });
     });
   }

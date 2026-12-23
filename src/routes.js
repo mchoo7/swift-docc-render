@@ -23,7 +23,7 @@ export const fallbackRoutes = [
     component: NotFound,
   },
   {
-    path: '/__server-error/:pathMatch(.*)*', // purposefully unreachable without a forced navigation
+    path: '/:pathMatch(.*)*', // only matched when navigating by name
     name: serverErrorRouteName,
     component: ServerError,
   },

@@ -71,19 +71,29 @@ describe('SwiftDocCRenderRouter', () => {
   });
 
   it('replaces the current route with "server-error" for errors', () => {
-    const routeWithError = { name: 'fake-path', path: '/fake/path' };
+    const query = { context: 'example' };
+    const hash = '#heading';
+    const routeWithError = { path: '/fake/a%2Fb/', query, hash };
     const routerInstance = SwiftDocCRenderRouter();
 
     routerInstance.onError.mock.calls[0][0].call({}, new FetchError(routeWithError));
     expect(routerInstance.replace).toHaveBeenCalledWith({
       name: 'server-error',
-      params: { pathMatch: ['fake', 'path'] },
+      params: { pathMatch: ['fake', 'a/b', ''] },
+      query,
+      hash,
     });
 
-    routerInstance.onError.mock.calls[0][0].call({}, new Error('?'));
+    routerInstance.onError.mock.calls[0][0].call({}, new Error('?'), {
+      path: '/',
+      query: {},
+      hash: '',
+    });
     expect(routerInstance.replace).toHaveBeenCalledWith({
       name: 'server-error',
       params: { pathMatch: [] },
+      query: {},
+      hash: '',
     });
   });
 
@@ -171,7 +181,7 @@ describe('SwiftDocCRenderRouter', () => {
       expect(resolve({
         name: 'server-error',
         params: { pathMatch: ['documentation', 'foo'] },
-      }).fullPath).toBe('/__server-error/documentation/foo');
+      }).fullPath).toBe('/documentation/foo');
     });
 
     it('resolves paths to the "tutorials-overview-locale" route', () => {

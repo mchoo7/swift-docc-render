@@ -12,7 +12,7 @@ import {
   baseNavHeight,
   baseNavHeightSmallBreakpoint,
 } from 'docc-render/constants/nav';
-import { documentationTopicName } from 'docc-render/constants/router';
+import { documentationTopicName, serverErrorRouteName } from 'docc-render/constants/router';
 import {
   scrollBehavior,
   getCurrentLocation,
@@ -83,6 +83,11 @@ describe('router-utils', () => {
       const routeNoScroll = createRoute('foo', {}, 'foo', { preventScrolling: true });
       const resolved = await scrollBehavior(routeNoScroll, routeBar);
       expect(resolved).toEqual(false);
+    });
+
+    it('scrolls to the top of an error page even when the failed URL has a fragment', async () => {
+      const errorRoute = createRoute(serverErrorRouteName, {}, '#overview');
+      await expect(scrollBehavior(errorRoute, routeBar)).resolves.toEqual({ left: 0, top: 0 });
     });
 
     it('resolves with an element and zero offset if passed `hash` but in IDE target', async () => {

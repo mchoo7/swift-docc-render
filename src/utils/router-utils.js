@@ -12,7 +12,7 @@ import {
   baseNavHeight,
   baseNavHeightSmallBreakpoint,
 } from 'docc-render/constants/nav';
-import { documentationTopicName } from 'docc-render/constants/router';
+import { documentationTopicName, serverErrorRouteName } from 'docc-render/constants/router';
 import { BreakpointAttributes } from 'docc-render/utils/breakpoints';
 import { waitFrames } from 'docc-render/utils/loading';
 import { cssEscapeTopicIdHash } from 'docc-render/utils/strings';
@@ -52,7 +52,7 @@ export async function scrollBehavior(to, from, savedPosition) {
     // Do not change the scroll position if disabled from router meta field
     return false;
   }
-  if (to.hash) {
+  if (to.hash && to.name !== serverErrorRouteName) {
     const { name, query, hash } = to;
     const isDocumentation = name.includes(documentationTopicName);
     const hasNavBarOpen = !!query.changes;
